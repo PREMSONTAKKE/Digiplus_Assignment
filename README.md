@@ -108,6 +108,35 @@ visible alongside: **33.225% uncorrected vs 42.097% corrected**. Evidence,
 example rows and per-vendor checks for every column are in `AUDIT.md` /
 `out/audit.json`.
 
+## Receipt
+
+Issued receipt (`DGP1` token; payload decoded below):
+
+```
+DGP1.eyJ2IjoxLCJyIjoiMjMyMTY1IiwibiI6IlByZW0gU2FuZGlwIFNvbnRha2tlIiwicyI6MTc5NzIyNzM1MjY1NywiYSI6eyJhMSI6IjI3Miw1NjUiLCJhMiI6IjY0LDcwOS44NSBHQiIsImEzIjoiMjMiLCJhNCI6IjQyLjEwJSIsImE1IjoiTUgxOTgzLTMsIE1IMzM3NS0yLCBNSDc2NzktMSwgTUg1MzY2LTEiLCJhNiI6IjY0LDcxMy4xODQgR0IgKDY0LDcxMywxODQsNDg2LDMzMyBieXRlczsgd2FzIDY0LDcwOS44NDUgR0IpIiwiYTciOiIxOSAoMjYgdG90YWw6IDcgcGxhbm5lZCwgMTkgdW5wbGFubmVkLCAxMyBibGlwczsgd2FzIDIzIHVucGxhbm5lZCkifSwidCI6eyJhMSI6WzEwMTMzNDA5LDEwMTMzNDA5XSwiYTIiOlsxMDE0MjUzNCwxMDE0MjUzNF0sImEzIjpbMTAxNDkyNDksMTAxNDkyNDldLCJhNCI6WzEwMTU2NzExLDEwMTU2NzExXSwiYTUiOlsxMDE2Mzk5MywxMDE2Mzk5M10sImE2IjpbMTA2MTMyNzQsMTA2MTMyNzRdLCJhNyI6WzEwNjI0NzA1LDEwNjI0NzA1XX0sImNyIjo4MzQ4NDAwLCJnIjoxMDYyODI4NH0.2qndek
+```
+
+Decoded payload:
+
+| Field | Value |
+|---|---|
+| Version | 1 |
+| Reference (`r`) | 232165 |
+| Name (`n`) | Prem Sandip Sontakke |
+| Issued (`s`) | 1797227352657 (2026-12-14T05:49:12.657Z) |
+| A1 (unique readings) | 272,565 |
+| A2 (total traffic, original) | 64,709.85 GB |
+| A3 (unplanned incidents, original) | 23 |
+| A4 (PRB average, corrected) | 42.10% |
+| A5 (sleeping cells) | MH1983-3, MH3375-2, MH7679-1, MH5366-1 |
+| A6 (total traffic after change, GBt) | 64,713.184 GB (64,713,184,486,333 bytes; was 64,709.845 GB) |
+| A7 (unplanned incidents after change) | 19 (26 total: 7 planned, 19 unplanned, 13 blips; was 23 unplanned) |
+| Per-answer stamps (`t`) | A1 [10133409], A2 [10142534], A3 [10149249], A4 [10156711], A5 [10163993], A6 [10613274], A7 [10624705] |
+| `cr` / `g` | 8348400 / 10628284 |
+
+A machine-readable receipt is also generated at `RECEIPT.json` (and
+`out/receipt.json`) with the same post-change A6/A7 values.
+
 ## Change request (late file + 3-interval rule)
 
 A collector was offline and sent what it held (`data/kpi_late.csv`, 98 rows,
