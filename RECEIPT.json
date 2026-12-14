@@ -1,0 +1,97 @@
+{
+ "receipt_id": "RCPT-908E44454923",
+ "change_request": {
+  "late_file": "data\\kpi_late.csv",
+  "late_rows_read": 98,
+  "inserted_gap_rows": 75,
+  "replacement_rows": 23,
+  "affected_cells": [
+   "MH1553-1",
+   "MH1553-2",
+   "MH2153-2",
+   "MH2153-3",
+   "MH2667-2",
+   "MH4681-1",
+   "MH4681-2",
+   "MH4681-3",
+   "MH4862-2",
+   "MH4862-3",
+   "MH5848-1",
+   "MH5848-2",
+   "MH6249-1",
+   "MH7076-1",
+   "MH7076-2",
+   "MH7076-3",
+   "MH7360-1",
+   "MH7360-3",
+   "MH7574-2",
+   "MH7574-3",
+   "MH8373-1",
+   "MH8373-2",
+   "MH8373-3",
+   "MH9370-1",
+   "MH9370-2",
+   "MH9370-3",
+   "MH9495-1",
+   "MH9495-2",
+   "MH9495-3"
+  ],
+  "incident_rule": ">=3 consecutive down intervals (was >=2)"
+ },
+ "A6": {
+  "question": "Total traffic after the change, GBt",
+  "answer_gb": 64713.184486333,
+  "total_bytes": 64713184486333,
+  "before_change_gb": 64709.845130939
+ },
+ "A7": {
+  "question": "Unplanned incidents after the change",
+  "answer": 19,
+  "planned": 7,
+  "total_incidents": 26,
+  "blips": 13,
+  "before_change": {
+   "total": 30,
+   "planned": 7,
+   "unplanned": 23,
+   "blips": 8
+  }
+ },
+ "verification": {
+  "equation": "rows_read - duplicates_dropped + missing_slots == expected_slots",
+  "reconciled_slots": 276480,
+  "holds": true,
+  "cells": 480,
+  "sites": 160,
+  "intervals": 576
+ },
+ "totals_after_change": {
+  "rows_read": 278120,
+  "duplicates_dropped": 5480,
+  "unique_readings": 272640,
+  "missing_slots": 3840,
+  "active_missing_slots": 1920,
+  "expected_slots": 276480,
+  "restarts": 85,
+  "late_rows_after_close": 0,
+  "total_bytes": 64713184486333,
+  "total_gb": 64713.184486333,
+  "prb_average_pct": 42.09471370154487,
+  "prb_average_raw_pct": 33.220786756046174,
+  "prb_nonblank": 271203,
+  "prb_blank": 1437,
+  "down_intervals": 543,
+  "late_rows_read": 98,
+  "late_inserted_gap_rows": 75,
+  "late_replacement_rows": 23
+ },
+ "sleeping_cells_after_change": {
+  "count": 4,
+  "cells": [
+   "MH1983-3",
+   "MH3375-2",
+   "MH7679-1",
+   "MH5366-1"
+  ]
+ }
+}

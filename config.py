@@ -31,6 +31,9 @@ PRB_SCALE_BY_VENDOR = {
 
 # --- Incident detection -------------------------------------------------
 INTERVAL_MINUTES = 5
+# Change request: an incident now needs 3 consecutive down intervals (was 2).
+# Runs of 1-2 down intervals are blips. Supersedes R5's original threshold.
+INCIDENT_MIN_DOWN_INTERVALS = 3
 
 # --- Sleeping-cell detection (see DECISIONS.md for the evidence) -------
 SLEEPING_MIN_DURATION_MINUTES = 180      # >= 3 hours of silence

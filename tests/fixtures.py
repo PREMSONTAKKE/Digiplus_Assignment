@@ -8,7 +8,14 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from reference_check import compute  # noqa: E402
+from reference_check import compute as _compute  # noqa: E402
+
+
+def compute(*a, **kw):
+    # Fixtures pin the original R5 threshold (2) as unit cases; the shipped
+    # pipeline/reference golden use the change-request threshold (3).
+    kw.setdefault("min_down_intervals", 2)
+    return _compute(*a, **kw)
 
 KPI_HEADER = ["ingest_seq", "ts", "cell_id", "dl_bytes_total", "prb_util",
               "rrc_conn", "drop_calls", "call_attempts", "avail_sec"]

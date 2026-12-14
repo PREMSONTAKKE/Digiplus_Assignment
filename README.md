@@ -7,9 +7,12 @@ dependencies beyond localhost.
 
 ## Headline results
 
-- **Total traffic: 64,709.845 GB** (64,709,845,130,939 bytes; 1 GB = 1,000,000,000 bytes)
-- **Incidents: 30** (≥2 consecutive down intervals, merged per site) —
-  **7 planned, 23 unplanned**, plus 8 single-interval blips that are not incidents.
+- **Total traffic: 64,713.184 GB after the change request** (64,713,184,486,333 bytes;
+  1 GB = 1,000,000,000 bytes). Before the late file it was 64,709.845 GB.
+- **Incidents after the change: 26** (≥3 consecutive down intervals, merged per site) —
+  **7 planned, 19 unplanned**, plus 13 blips that are not incidents.
+  (Before the change request: 30 incidents, 7 planned / 23 unplanned, at the
+  original ≥2 threshold. See "Change request" below.)
 - **Last night** (2026-12-08 18:00 → 2026-12-09 06:00 IST; data covers through 05:25 IST):
   7 unplanned incidents at 7 sites (MH1331, MH2389, MH3313, MH3477, MH6291, MH6802,
   MH9236). The largest was **MH6291** — all three cells down 00:20–01:55 IST on
@@ -105,6 +108,24 @@ visible alongside: **33.225% uncorrected vs 42.097% corrected**. Evidence,
 example rows and per-vendor checks for every column are in `AUDIT.md` /
 `out/audit.json`.
 
+## Change request (late file + 3-interval rule)
+
+A collector was offline and sent what it held (`data/kpi_late.csv`, 98 rows,
+29 cells — all with `ingest_seq` newer than the original feed, so R1 lets them
+win on collision). Applied without re-reading the main feed:
+`python -m pipeline.apply_late` streams only the late file, merges it into
+the existing per-cell shards (75 rows filled missing slots, 23 replaced
+readings), recomputes affected cells' volumes, then
+`python run.py --no-serve --reuse-shards` re-runs merge/detect/export.
+The incident threshold is now **3 consecutive down intervals**
+(`config.INCIDENT_MIN_DOWN_INTERVALS`); five former 2-interval site
+incidents became blips, and the late `avail_sec=0` rows created one new
+incident (MH7076). Post-change reconciliation:
+278,120 − 5,480 + 3,840 = 276,480 ✓. Receipt with A6/A7: `RECEIPT.json`.
+
+- **A6 — Total traffic after the change, GBt: 64,713.184 GB**
+- **A7 — Unplanned incidents after the change: 19**
+
 ## Sleeping-cell method
 
 Available = `avail_sec > 0`; silent = zero volume. On day 2 (UTC 2026-12-08) a
@@ -130,14 +151,15 @@ carrying small nonzero traffic.
 ## Verification
 
 ```
-rows read            : 278022
-duplicates dropped   : 5457
-missing slots        : 3915 (active 1995)   # +1920 post-decommission slots
+rows read            : 278120   (278,022 original + 98 late)
+duplicates dropped   : 5480
+missing slots        : 3840 (active 1920)   # +1920 post-decommission slots
 restarts             : 85
-late rows after close: 0
-reconciliation       : 278022 - 5457 + 3915 = 276480 = 480 x 576  ✓
-total traffic        : 64709.845 GB
-incidents            : 30 (7 planned, 23 unplanned), 8 blips
+late rows after close: 0 in the original feed; 98 late-file rows incorporated
+                       (75 inserted into gaps, 23 replacements)
+reconciliation       : 278120 - 5480 + 3840 = 276480 = 480 x 576  ✓
+total traffic        : 64713.184 GB
+incidents            : 26 (7 planned, 19 unplanned), 13 blips
 sleeping cells       : 4
 ```
 

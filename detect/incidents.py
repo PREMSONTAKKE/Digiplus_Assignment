@@ -12,8 +12,10 @@ def cell_down_runs(records):
     """Runs of consecutive down intervals for one cell.
 
     Returns (runs, blips): runs are dicts with start/end epoch ([start, end)),
-    n_down and down_ts list; blips are single down intervals (not incidents).
-    A missing interval (gap > 5 min between present readings) breaks a run.
+    n_down and down_ts list; blips are runs shorter than
+    config.INCIDENT_MIN_DOWN_INTERVALS (1-2 intervals after the change
+    request; not incidents). A missing interval (gap > 5 min between present
+    readings) breaks a run.
     """
     runs, blips = [], []
     cur = []
@@ -36,7 +38,7 @@ def _flush(cur, runs, blips):
         return
     item = {"start_epoch": cur[0], "end_epoch": cur[-1] + config.INTERVAL_MINUTES,
             "n_down": len(cur), "down_ts": list(cur)}
-    if len(cur) >= 2:
+    if len(cur) >= config.INCIDENT_MIN_DOWN_INTERVALS:
         runs.append(item)
     else:
         blips.append(item)

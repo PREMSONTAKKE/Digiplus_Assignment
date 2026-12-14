@@ -5,7 +5,9 @@ Rules (see task):
  R1 dedup per (cell_id, ts): highest ingest_seq wins.
  R3 volume per cell sorted by ts: first=0, delta else current on counter decrease.
  R4 down iff avail_sec == 0.
- R5 per-cell down runs >=2 consecutive present intervals exactly 5 min apart
+ R5 per-cell down runs >= min_down_intervals (default 3 after the change
+     request; was 2) consecutive present intervals exactly 5 min apart.
+     Optional late file: rows concatenated before R1 dedup.
     (missing breaks); merge per site ONLY strictly overlapping runs.
  R6 planned iff merged incident fully inside ONE maintenance window (IST->UTC).
  R7 PRB percent; CHARLIE fraction x100.
@@ -35,7 +37,8 @@ def _fmt(ts):
     return ts.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def compute(kpi_path, cells_path, maint_path):
+def compute(kpi_path, cells_path, maint_path, late_path=None,
+            min_down_intervals=3):
     cells = pd.read_csv(cells_path, dtype=str, keep_default_na=False)
     # re-read decommissioned_at properly (keep strings); empty = none
     cell_info = {}
@@ -70,6 +73,9 @@ def compute(kpi_path, cells_path, maint_path):
             maint_windows[site].sort()
 
     kpi = pd.read_csv(kpi_path)
+    if late_path:
+        late = pd.read_csv(late_path)
+        kpi = pd.concat([kpi, late], ignore_index=True)
     rows_read = int(len(kpi))
     if rows_read == 0:
         return {
@@ -175,7 +181,7 @@ def compute(kpi_path, cells_path, maint_path):
             else:
                 groups.append([t])
         for g in groups:
-            if len(g) >= 2:
+            if len(g) >= min_down_intervals:
                 runs.append({
                     "site_id": site, "cell_id": cid,
                     "start": g[0], "end": g[-1] + FIVE, "down_ts": list(g),
@@ -332,12 +338,16 @@ def _repo_root():
 def main(argv=None):
     p = argparse.ArgumentParser(description="Reference recomputation (writes tests/golden.json)")
     p.add_argument("--write-golden", action="store_true", help="write tests/golden.json (also default)")
+    p.add_argument("--late", default=None, help="optional late-rows CSV concatenated before dedup")
+    p.add_argument("--min-down", type=int, default=3, help="incident min down intervals (change request: 3)")
     args = p.parse_args(argv)
     root = _repo_root()
     result = compute(
         os.path.join(root, "data", "kpi_5min.csv"),
         os.path.join(root, "data", "cells.csv"),
         os.path.join(root, "data", "maintenance.csv"),
+        late_path=args.late,
+        min_down_intervals=args.min_down,
     )
     golden_path = os.path.join(root, "tests", "golden.json")
     with open(golden_path, "w", encoding="utf-8") as fh:

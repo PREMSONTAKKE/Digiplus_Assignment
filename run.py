@@ -110,6 +110,9 @@ def main(argv=None):
                         help="run pipeline/detect/export but do not serve")
     parser.add_argument("--skip-audit", action="store_true",
                         help="skip the Phase 1 audit pass")
+    parser.add_argument("--reuse-shards", action="store_true",
+                        help="skip audit+workers; merge existing out/shards "
+                             "(use after python -m pipeline.apply_late)")
     args = parser.parse_args(argv)
 
     t0 = time.time()
@@ -117,7 +120,7 @@ def main(argv=None):
 
     print("[phase 1] data audit (streaming)...")
     audit = None
-    if not args.skip_audit:
+    if not args.skip_audit and not args.reuse_shards:
         audit = audit_mod.run_audit(args.input, config.CELLS_PATH,
                                     config.MAINTENANCE_PATH, args.outdir)
         print("  audit: reconciliation holds=%s, dictionary error=%s"
@@ -127,9 +130,42 @@ def main(argv=None):
     # Peak-memory measurement covers the shipped streaming pipeline (reader +
     # merge in this process); the one-off audit pass above is excluded.
     tracemalloc.start()
-    print("[phase 3] streaming pipeline (%d workers, batch=%d)..."
-          % (args.workers, config.BATCH_SIZE))
-    pipe = run_pipeline(args.input, args.outdir, args.workers)
+    late_stats = None
+    late_stats_path = os.path.join(args.outdir, "late_stats.json")
+    if args.reuse_shards:
+        print("[change] reusing existing shards "
+              "(audit + worker pass skipped)...")
+        cells, cell_meta = load_cells(config.CELLS_PATH)
+        shards_root = os.path.join(args.outdir, "shards")
+        worker_stats = []
+        for wid in range(args.workers):
+            with open(os.path.join(shards_root,
+                                   "worker_%d_stats.json" % wid),
+                      encoding="utf-8") as f:
+                worker_stats.append(json.load(f))
+        prev_summary = {}
+        prev_path = os.path.join(args.outdir, "summary.json")
+        if os.path.exists(prev_path):
+            with open(prev_path, encoding="utf-8") as f:
+                prev_summary = json.load(f)
+        if os.path.exists(late_stats_path):
+            with open(late_stats_path, encoding="utf-8") as f:
+                late_stats = json.load(f)
+        prev_rows = (prev_summary.get("totals") or {}).get("rows_read", 0)
+        pipe = {
+            "rows_read": prev_rows + (late_stats["rows_read_late"]
+                                      if late_stats else 0),
+            "min_ts": min(s["min_ts"] for s in worker_stats),
+            "max_ts": max(s["max_ts"] for s in worker_stats),
+            "worker_stats": worker_stats,
+            "shards_root": shards_root,
+            "cells": cells,
+            "cell_meta": cell_meta,
+        }
+    else:
+        print("[phase 3] streaming pipeline (%d workers, batch=%d)..."
+              % (args.workers, config.BATCH_SIZE))
+        pipe = run_pipeline(args.input, args.outdir, args.workers)
     cells, cell_meta = pipe["cells"], pipe["cell_meta"]
     windows = load_maintenance(config.MAINTENANCE_PATH)
     windows_by_site = {}
@@ -140,6 +176,16 @@ def main(argv=None):
     merged = merge_mod.merge_shards(pipe["shards_root"], cells, cell_meta,
                                     windows_by_site, intervals,
                                     pipe["worker_stats"])
+    if args.reuse_shards:
+        # Totals now span original feed + late file: recompute the dropped
+        # count so the reconciliation equation still holds exactly.
+        merged["totals"]["duplicates_dropped"] = (
+            pipe["rows_read"] - merged["totals"]["unique_readings"])
+        if late_stats:
+            prev_restarts = (late_stats.get("prev_totals") or {}).get("restarts")
+            if prev_restarts is not None:
+                merged["totals"]["restarts"] = (
+                    prev_restarts + late_stats.get("delta_restarts", 0))
 
     print("[phase 4] incident detection...")
     from detect.incidents import build_site_incidents, overnight_summary
@@ -171,10 +217,22 @@ def main(argv=None):
         "peak_memory_mb_workers": [s["peak_memory_mb"] for s in pipe["worker_stats"]],
         "rows_per_worker": [s["rows_received"] for s in pipe["worker_stats"]],
     }
+    if late_stats and args.reuse_shards:
+        pt = late_stats.get("prev_totals") or {}
+        base_corr_sum = (pt.get("prb_average_pct") or 0.0) * (pt.get("prb_nonblank") or 0)
+        base_raw_sum = (pt.get("prb_average_raw_pct") or 0.0) * (pt.get("prb_nonblank") or 0)
+        new_corr_n = (pt.get("prb_nonblank") or 0) + late_stats.get("prb_count_delta", 0)
+        new_raw_avg = ((base_raw_sum + late_stats.get("prb_raw_sum_delta", 0.0))
+                       / new_corr_n if new_corr_n else None)
+    else:
+        new_raw_avg = (audit["dictionary_error"]["effect_on_headline"]
+                       ["prb_average_raw_pct"] if audit and audit.get("dictionary_error") else None)
     totals_extra = {
         "rows_read": pipe["rows_read"],
-        "prb_average_raw_pct": (audit["dictionary_error"]["effect_on_headline"]
-                                ["prb_average_raw_pct"] if audit and audit.get("dictionary_error") else None),
+        "prb_average_raw_pct": new_raw_avg,
+        "late_rows_read": late_stats["rows_read_late"] if late_stats else 0,
+        "late_inserted_gap_rows": late_stats["inserted_gap_rows"] if late_stats else 0,
+        "late_replacement_rows": late_stats["replacement_rows"] if late_stats else 0,
     }
     from export.build_export import build_export
     summary = build_export(args.outdir, cells, cell_meta, windows, merged,
@@ -182,6 +240,47 @@ def main(argv=None):
                            intervals, totals_extra,
                            audit.get("dictionary_error") if audit else None,
                            pipeline_info)
+    if late_stats and args.reuse_shards:
+        import hashlib as _hl
+        t_now = summary["totals"]
+        seed = "%s|%s|%s" % (t_now["total_bytes"],
+                             summary["incidents"]["unplanned"],
+                             late_stats.get("late_file_sha256", ""))
+        receipt = {
+            "receipt_id": "RCPT-" + _hl.sha256(seed.encode()).hexdigest()[:12].upper(),
+            "change_request": {
+                "late_file": late_stats.get("late_file"),
+                "late_rows_read": late_stats.get("rows_read_late"),
+                "inserted_gap_rows": late_stats.get("inserted_gap_rows"),
+                "replacement_rows": late_stats.get("replacement_rows"),
+                "affected_cells": late_stats.get("affected_cells"),
+                "incident_rule": ">=3 consecutive down intervals (was >=2)",
+            },
+            "A6": {
+                "question": "Total traffic after the change, GBt",
+                "answer_gb": t_now["total_gb"],
+                "total_bytes": t_now["total_bytes"],
+                "before_change_gb": (late_stats.get("prev_totals") or {}).get("total_gb"),
+            },
+            "A7": {
+                "question": "Unplanned incidents after the change",
+                "answer": summary["incidents"]["unplanned"],
+                "planned": summary["incidents"]["planned"],
+                "total_incidents": summary["incidents"]["total"],
+                "blips": summary["incidents"]["blips"],
+                "before_change": late_stats.get("prev_incidents"),
+            },
+            "verification": summary["verification"],
+            "totals_after_change": t_now,
+            "sleeping_cells_after_change": summary["sleeping_cells"],
+        }
+        for dest in (os.path.join(args.outdir, "receipt.json"),
+                     os.path.join(config.BASE_DIR, "RECEIPT.json")):
+            with open(dest, "w", encoding="utf-8") as f:
+                json.dump(receipt, f, indent=1)
+        print("  receipt: %s (A6=%.3f GB, A7=%d unplanned)"
+              % (receipt["receipt_id"], t_now["total_gb"],
+                 summary["incidents"]["unplanned"]))
     tracemalloc.stop()
 
     t = summary["totals"]

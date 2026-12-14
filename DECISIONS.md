@@ -78,6 +78,28 @@ post-decommission slots are shown dark/`X` in the grid. In the reconciliation to
 as part of `active_missing_slots` accounting (1,995 readings are missing while cells
 were active; 1,920 slots are post-decommission silence).
 
+## Change request — late collector file + 3-interval incident rule
+
+A collector was offline and sent what it held (`data/kpi_late.csv`, 98 rows,
+29 cells, every `ingest_seq` newer than the original feed's maximum). Applied
+without re-reading the main feed (`python -m pipeline.apply_late`): late rows
+were deduplicated within the late file by highest `ingest_seq` (R1), merged
+into the existing per-cell shards — 75 rows filled missing slots, 23 replaced
+existing readings — and each affected cell's counter volumes were recomputed
+in timestamp order (R3). Unaffected shards untouched; idempotent via the late
+file's sha256 in `out/late_stats.json`. Re-export used
+`python run.py --no-serve --reuse-shards` (merge/detect/export only).
+
+New rule: an incident now needs **3** consecutive down intervals (was 2);
+1–2 interval runs are blips. Five former 2-interval site incidents dropped
+out (MH3998, MH9045, MH5980, MH5850, MH3313); the late file also created one
+new incident (MH7076, all 3 cells down 10:45–11:30 UTC on Dec 8 from late
+`avail_sec=0` rows).
+
+After the change: total traffic **64,713.184 GB** (was 64,709.845 GB),
+**19 unplanned** incidents (26 total, 7 planned, 13 blips). Reconciliation
+278,120 − 5,480 + 3,840 = 276,480 holds. Receipt: `RECEIPT.json`.
+
 ## Sleeping-cell method and thresholds
 A sleeping cell is available but carries no traffic when it normally does.
 For each cell on day 2 (UTC 2026-12-08) we look for a sustained stretch where every
