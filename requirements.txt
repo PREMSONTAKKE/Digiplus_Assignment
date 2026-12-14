@@ -1,0 +1,4 @@
+# The shipped pipeline (run.py, pipeline/, detect/, export/) uses only the
+# Python 3 standard library — zero installs required.
+# pandas is needed ONLY for the independent test reference checker:
+pandas

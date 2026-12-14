@@ -1,0 +1,468 @@
+{
+  "rows_read": 278022,
+  "duplicates_dropped": 5457,
+  "unique_readings": 272565,
+  "missing_slots": 3915,
+  "expected_slots": 276480,
+  "active_missing_slots": 1995,
+  "restarts": 85,
+  "total_bytes": 64709845130939,
+  "total_gb": 64709.845130939,
+  "prb_average_pct": 42.096925105485234,
+  "prb_average_raw_pct": 33.22498358893217,
+  "prb_nonblank": 271128,
+  "down_intervals": 520,
+  "incidents": [
+    {
+      "site_id": "MH3998",
+      "cells": [
+        "MH3998-2"
+      ],
+      "start_utc": "2026-12-07T03:25:00Z",
+      "end_utc": "2026-12-07T03:35:00Z",
+      "duration_minutes": 10,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH3211",
+      "cells": [
+        "MH3211-2"
+      ],
+      "start_utc": "2026-12-07T08:45:00Z",
+      "end_utc": "2026-12-07T09:25:00Z",
+      "duration_minutes": 40,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH3057",
+      "cells": [
+        "MH3057-1"
+      ],
+      "start_utc": "2026-12-07T09:55:00Z",
+      "end_utc": "2026-12-07T10:55:00Z",
+      "duration_minutes": 60,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH9045",
+      "cells": [
+        "MH9045-2"
+      ],
+      "start_utc": "2026-12-07T10:35:00Z",
+      "end_utc": "2026-12-07T10:45:00Z",
+      "duration_minutes": 10,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH7155",
+      "cells": [
+        "MH7155-1",
+        "MH7155-2"
+      ],
+      "start_utc": "2026-12-07T13:05:00Z",
+      "end_utc": "2026-12-07T13:50:00Z",
+      "duration_minutes": 45,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH9518",
+      "cells": [
+        "MH9518-1"
+      ],
+      "start_utc": "2026-12-07T13:05:00Z",
+      "end_utc": "2026-12-07T13:40:00Z",
+      "duration_minutes": 35,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH5980",
+      "cells": [
+        "MH5980-2"
+      ],
+      "start_utc": "2026-12-07T14:05:00Z",
+      "end_utc": "2026-12-07T14:15:00Z",
+      "duration_minutes": 10,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH9115",
+      "cells": [
+        "MH9115-1",
+        "MH9115-2"
+      ],
+      "start_utc": "2026-12-07T14:20:00Z",
+      "end_utc": "2026-12-07T15:40:00Z",
+      "duration_minutes": 80,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH3243",
+      "cells": [
+        "MH3243-1"
+      ],
+      "start_utc": "2026-12-07T18:55:00Z",
+      "end_utc": "2026-12-07T19:55:00Z",
+      "duration_minutes": 60,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH7477",
+      "cells": [
+        "MH7477-1",
+        "MH7477-2",
+        "MH7477-3"
+      ],
+      "start_utc": "2026-12-07T18:55:00Z",
+      "end_utc": "2026-12-07T20:35:00Z",
+      "duration_minutes": 100,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH5744",
+      "cells": [
+        "MH5744-2"
+      ],
+      "start_utc": "2026-12-07T20:30:00Z",
+      "end_utc": "2026-12-07T21:10:00Z",
+      "duration_minutes": 40,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH2992",
+      "cells": [
+        "MH2992-3"
+      ],
+      "start_utc": "2026-12-07T21:00:00Z",
+      "end_utc": "2026-12-07T21:20:00Z",
+      "duration_minutes": 20,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH6929",
+      "cells": [
+        "MH6929-1",
+        "MH6929-2",
+        "MH6929-3"
+      ],
+      "start_utc": "2026-12-07T21:05:00Z",
+      "end_utc": "2026-12-07T21:40:00Z",
+      "duration_minutes": 35,
+      "planned": true,
+      "maintenance_ticket": "CHG-15912",
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH2127",
+      "cells": [
+        "MH2127-1",
+        "MH2127-2",
+        "MH2127-3"
+      ],
+      "start_utc": "2026-12-07T22:00:00Z",
+      "end_utc": "2026-12-07T23:20:00Z",
+      "duration_minutes": 80,
+      "planned": true,
+      "maintenance_ticket": "CHG-24470",
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH7839",
+      "cells": [
+        "MH7839-1",
+        "MH7839-2",
+        "MH7839-3"
+      ],
+      "start_utc": "2026-12-07T22:10:00Z",
+      "end_utc": "2026-12-07T22:45:00Z",
+      "duration_minutes": 35,
+      "planned": true,
+      "maintenance_ticket": "CHG-41938",
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH5721",
+      "cells": [
+        "MH5721-1",
+        "MH5721-2",
+        "MH5721-3"
+      ],
+      "start_utc": "2026-12-07T22:40:00Z",
+      "end_utc": "2026-12-07T23:45:00Z",
+      "duration_minutes": 65,
+      "planned": true,
+      "maintenance_ticket": "CHG-92972",
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH5850",
+      "cells": [
+        "MH5850-2"
+      ],
+      "start_utc": "2026-12-07T23:05:00Z",
+      "end_utc": "2026-12-07T23:15:00Z",
+      "duration_minutes": 10,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 0,
+      "traffic_lost_gb": 0.0
+    },
+    {
+      "site_id": "MH2751",
+      "cells": [
+        "MH2751-2",
+        "MH2751-3"
+      ],
+      "start_utc": "2026-12-08T08:00:00Z",
+      "end_utc": "2026-12-08T09:15:00Z",
+      "duration_minutes": 75,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 341327029,
+      "traffic_lost_gb": 0.341327029
+    },
+    {
+      "site_id": "MH9711",
+      "cells": [
+        "MH9711-3"
+      ],
+      "start_utc": "2026-12-08T08:05:00Z",
+      "end_utc": "2026-12-08T08:50:00Z",
+      "duration_minutes": 45,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 5965312177,
+      "traffic_lost_gb": 5.965312177
+    },
+    {
+      "site_id": "MH7479",
+      "cells": [
+        "MH7479-2"
+      ],
+      "start_utc": "2026-12-08T11:00:00Z",
+      "end_utc": "2026-12-08T11:25:00Z",
+      "duration_minutes": 25,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 150436176,
+      "traffic_lost_gb": 0.150436176
+    },
+    {
+      "site_id": "MH1331",
+      "cells": [
+        "MH1331-2"
+      ],
+      "start_utc": "2026-12-08T12:55:00Z",
+      "end_utc": "2026-12-08T13:10:00Z",
+      "duration_minutes": 15,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 1609687779,
+      "traffic_lost_gb": 1.609687779
+    },
+    {
+      "site_id": "MH2389",
+      "cells": [
+        "MH2389-3"
+      ],
+      "start_utc": "2026-12-08T13:00:00Z",
+      "end_utc": "2026-12-08T13:20:00Z",
+      "duration_minutes": 20,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 4303126964,
+      "traffic_lost_gb": 4.303126964
+    },
+    {
+      "site_id": "MH3477",
+      "cells": [
+        "MH3477-1"
+      ],
+      "start_utc": "2026-12-08T14:25:00Z",
+      "end_utc": "2026-12-08T14:45:00Z",
+      "duration_minutes": 20,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 4470339871,
+      "traffic_lost_gb": 4.470339871
+    },
+    {
+      "site_id": "MH3313",
+      "cells": [
+        "MH3313-3"
+      ],
+      "start_utc": "2026-12-08T15:55:00Z",
+      "end_utc": "2026-12-08T16:05:00Z",
+      "duration_minutes": 10,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 545451543,
+      "traffic_lost_gb": 0.545451543
+    },
+    {
+      "site_id": "MH9236",
+      "cells": [
+        "MH9236-2"
+      ],
+      "start_utc": "2026-12-08T18:15:00Z",
+      "end_utc": "2026-12-08T18:50:00Z",
+      "duration_minutes": 35,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 1134237542,
+      "traffic_lost_gb": 1.134237542
+    },
+    {
+      "site_id": "MH6291",
+      "cells": [
+        "MH6291-1",
+        "MH6291-2",
+        "MH6291-3"
+      ],
+      "start_utc": "2026-12-08T18:50:00Z",
+      "end_utc": "2026-12-08T20:25:00Z",
+      "duration_minutes": 95,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 1403420570,
+      "traffic_lost_gb": 1.40342057
+    },
+    {
+      "site_id": "MH6802",
+      "cells": [
+        "MH6802-2"
+      ],
+      "start_utc": "2026-12-08T19:55:00Z",
+      "end_utc": "2026-12-08T20:35:00Z",
+      "duration_minutes": 40,
+      "planned": false,
+      "maintenance_ticket": null,
+      "traffic_lost_bytes": 110110352,
+      "traffic_lost_gb": 0.110110352
+    },
+    {
+      "site_id": "MH4928",
+      "cells": [
+        "MH4928-1",
+        "MH4928-2",
+        "MH4928-3"
+      ],
+      "start_utc": "2026-12-08T20:10:00Z",
+      "end_utc": "2026-12-08T21:20:00Z",
+      "duration_minutes": 70,
+      "planned": true,
+      "maintenance_ticket": "CHG-77792",
+      "traffic_lost_bytes": 4125917,
+      "traffic_lost_gb": 0.004125917
+    },
+    {
+      "site_id": "MH2037",
+      "cells": [
+        "MH2037-1",
+        "MH2037-2",
+        "MH2037-3"
+      ],
+      "start_utc": "2026-12-08T20:45:00Z",
+      "end_utc": "2026-12-08T21:55:00Z",
+      "duration_minutes": 70,
+      "planned": true,
+      "maintenance_ticket": "CHG-84359",
+      "traffic_lost_bytes": 2167122550,
+      "traffic_lost_gb": 2.16712255
+    },
+    {
+      "site_id": "MH9388",
+      "cells": [
+        "MH9388-1",
+        "MH9388-2",
+        "MH9388-3"
+      ],
+      "start_utc": "2026-12-08T21:45:00Z",
+      "end_utc": "2026-12-08T22:20:00Z",
+      "duration_minutes": 35,
+      "planned": true,
+      "maintenance_ticket": "CHG-77123",
+      "traffic_lost_bytes": 341321165,
+      "traffic_lost_gb": 0.341321165
+    }
+  ],
+  "sleeping_cells": [
+    "MH1983-3",
+    "MH3375-2",
+    "MH5366-1",
+    "MH7679-1"
+  ],
+  "suspects": [
+    {
+      "cell_id": "MH1983-3",
+      "start_utc": "2026-12-08T11:05:00Z",
+      "end_utc": "2026-12-08T15:15:00Z",
+      "baseline_gb": 34.296223345,
+      "traffic_lost_gb": 34.296223345,
+      "silent_intervals": 50
+    },
+    {
+      "cell_id": "MH3375-2",
+      "start_utc": "2026-12-08T07:50:00Z",
+      "end_utc": "2026-12-08T12:45:00Z",
+      "baseline_gb": 24.80179698,
+      "traffic_lost_gb": 24.80179698,
+      "silent_intervals": 59
+    },
+    {
+      "cell_id": "MH5366-1",
+      "start_utc": "2026-12-08T06:45:00Z",
+      "end_utc": "2026-12-08T11:25:00Z",
+      "baseline_gb": 15.267625645,
+      "traffic_lost_gb": 15.267625645,
+      "silent_intervals": 55
+    },
+    {
+      "cell_id": "MH7679-1",
+      "start_utc": "2026-12-08T08:15:00Z",
+      "end_utc": "2026-12-08T11:40:00Z",
+      "baseline_gb": 22.200526417,
+      "traffic_lost_gb": 22.200526417,
+      "silent_intervals": 41
+    }
+  ]
+}

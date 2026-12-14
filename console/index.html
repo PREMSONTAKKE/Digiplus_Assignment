@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Console — 48-Hour KPI / Incident Review</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <p class="eyebrow">Network operations · 48-hour review</p>
+  <h1>Network Console</h1>
+  <p id="load-error" class="error-banner" role="alert" hidden></p>
+  <p id="partial-warning" class="warn-banner" role="status" hidden></p>
+</header>
+
+<main>
+  <!-- Headline numbers -->
+  <section class="section" aria-labelledby="headline-title">
+    <div class="eyebrow">Headline numbers</div>
+    <h2 id="headline-title">Headline numbers</h2>
+    <div id="headline-row" class="kpi-row" aria-live="polite"></div>
+    <p id="headline-note" class="note"></p>
+  </section>
+
+  <!-- Incident table with filter bar and planned/unplanned split -->
+  <section class="section" aria-labelledby="incidents-title">
+    <div class="eyebrow">Incidents</div>
+    <h2 id="incidents-title">Incidents</h2>
+    <p id="blips-note" class="note"></p>
+
+    <div class="filter-bar" id="filter-bar">
+      <span class="filter-chip active" data-filter="all">All incidents</span>
+      <span class="filter-chip" data-filter="unplanned">Unplanned only</span>
+      <span class="filter-chip" data-filter="planned">Planned only</span>
+      <span class="filter-chip" data-filter="blips">Blips (single-down)</span>
+    </div>
+
+    <div id="incident-groups">
+      <!-- Unplanned incidents group -->
+      <div class="incident-group incident-group--unplanned" id="group-unplanned">
+        <div class="group-label">Unplanned incidents <span id="unplanned-count" class="badge badge--alert">0</span></div>
+        <div class="table-wrap">
+          <table id="incident-table-unplanned">
+            <caption>Unplanned incidents — sorted by start time. Click a row to highlight its cells on the grid and map.</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-sort="site_id"><button type="button">Site</button></th>
+                <th scope="col" data-sort="vendor"><button type="button">Vendor</button></th>
+                <th scope="col" data-sort="cells"><button type="button">Cells</button></th>
+                <th scope="col" data-sort="start"><button type="button">Start (IST)</button></th>
+                <th scope="col" data-sort="end"><button type="button">End (IST)</button></th>
+                <th scope="col" data-sort="duration"><button type="button">Duration</button></th>
+                <th scope="col" data-sort="traffic"><button type="button">Traffic lost (GB)</button></th>
+              </tr>
+            </thead>
+            <tbody id="incident-tbody-unplanned"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Planned incidents group -->
+      <div class="incident-group incident-group--planned" id="group-planned">
+        <div class="group-label">Planned (maintenance windows) <span id="planned-count" class="badge badge--planned">0</span></div>
+        <div class="table-wrap">
+          <table id="incident-table-planned">
+            <caption>Planned incidents fully inside maintenance windows.</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-sort="site_id"><button type="button">Site</button></th>
+                <th scope="col" data-sort="vendor"><button type="button">Vendor</button></th>
+                <th scope="col" data-sort="cells"><button type="button">Cells</button></th>
+                <th scope="col" data-sort="start"><button type="button">Start (IST)</button></th>
+                <th scope="col" data-sort="end"><button type="button">End (IST)</button></th>
+                <th scope="col" data-sort="duration"><button type="button">Duration</button></th>
+                <th scope="col" data-sort="traffic"><button type="button">Traffic lost (GB)</button></th>
+              </tr>
+            </thead>
+            <tbody id="incident-tbody-planned"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p id="incident-detail" class="note" aria-live="polite"></p>
+  </section>
+
+  <!-- Incident grid with time axis -->
+  <section class="section" aria-labelledby="grid-title">
+    <div class="eyebrow">Incident grid</div>
+    <h2 id="grid-title">Incident grid — cell × interval</h2>
+    <p class="note">Each row is a cell grouped by site. Each column is one 5-minute interval (576 columns = 48 hours).
+      Planned maintenance windows are shaded per site row. Hover for cell, time and state.</p>
+    <ul class="legend" aria-label="Grid legend">
+      <li><span class="swatch sw-up"></span> Up</li>
+      <li><span class="swatch sw-down"></span> Down</li>
+      <li><span class="swatch sw-missing"></span> Missing</li>
+      <li><span class="swatch sw-decom"></span> Decommissioned</li>
+      <li><span class="swatch sw-planned"></span> Planned window</li>
+      <li><span class="swatch sw-selected"></span> Selected</li>
+    </ul>
+    <div class="grid-canvas-wrap" id="grid-wrap">
+      <div class="time-axis" id="grid-time-axis"></div>
+      <canvas id="grid-canvas" width="1352" height="1524" aria-label="Incident grid canvas"></canvas>
+    </div>
+    <div id="grid-tooltip" class="tooltip" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- Schematic map over time -->
+  <section class="section map-section" aria-labelledby="map-title">
+    <div class="eyebrow">Map over time</div>
+    <h2 id="map-title">Schematic map over time</h2>
+    <p class="note">No coordinates in metadata — sites are laid out schematically, grouped by cluster. Three cells per site.
+      Drag the slider or press Play to animate.</p>
+    <div class="controls">
+      <label for="map-vendor-filter">Vendor
+        <select id="map-vendor-filter">
+          <option value="ALL">All vendors</option>
+          <option value="ALPHA">ALPHA</option>
+          <option value="BRAVO">BRAVO</option>
+          <option value="CHARLIE">CHARLIE</option>
+        </select>
+      </label>
+      <label for="map-time">Time
+        <input type="range" id="map-time" min="0" max="575" step="1" value="0">
+      </label>
+      <button type="button" id="map-play">▶ Play</button>
+      <span id="map-time-label" class="note" aria-live="polite"></span>
+    </div>
+    <ul class="legend" aria-label="Map legend">
+      <li><span class="swatch sw-up"></span> Healthy</li>
+      <li><span class="swatch sw-down"></span> Down</li>
+      <li><span class="swatch sw-sleeping"></span> Sleeping suspect</li>
+      <li><span class="swatch sw-missing"></span> Missing</li>
+      <li><span class="swatch sw-decom"></span> Decommissioned</li>
+    </ul>
+    <div class="map-canvas-wrap" id="map-wrap">
+      <canvas id="map-canvas" width="1152" height="720" aria-label="Schematic site layout canvas"></canvas>
+    </div>
+    <div id="map-tooltip" class="tooltip" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- Traffic over time -->
+  <section class="section" aria-labelledby="traffic-title">
+    <div class="eyebrow">Traffic over time</div>
+    <h2 id="traffic-title">Hourly traffic</h2>
+    <p class="note">Hourly GB (decimal). Red shading = unplanned incident span; blue/grey shading = planned incident span.</p>
+    <div class="canvas-wrap">
+      <canvas id="traffic-canvas" width="1152" height="420" aria-label="Hourly traffic chart"></canvas>
+    </div>
+    <div id="traffic-tooltip" class="tooltip" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- Sleeping suspects -->
+  <section class="section" aria-labelledby="sleeping-title">
+    <div class="eyebrow">Sleeping suspects</div>
+    <h2 id="sleeping-title">Sleeping suspects</h2>
+    <p id="sleeping-summary" class="note"></p>
+    <div id="sleeping-list"></div>
+    <h3>Rejected cells</h3>
+    <div class="table-wrap">
+      <table id="rejected-table">
+        <caption>Cells rejected by the sleeping-cell detector, by reason.</caption>
+        <thead><tr><th scope="col">Reason</th><th scope="col">Count</th></tr></thead>
+        <tbody id="rejected-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Peaceful maintenance -->
+  <section class="section" aria-labelledby="maintenance-title">
+    <div class="eyebrow">Peaceful maintenance windows</div>
+    <h2 id="maintenance-title">Peaceful maintenance windows</h2>
+    <div class="table-wrap">
+      <table id="maintenance-table">
+        <caption>Planned maintenance windows with no unplanned impact.</caption>
+        <thead>
+          <tr><th scope="col">Ticket</th><th scope="col">Site</th><th scope="col">Activity</th><th scope="col">Start (IST)</th><th scope="col">End (IST)</th></tr>
+        </thead>
+        <tbody id="maintenance-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
